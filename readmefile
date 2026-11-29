@@ -1,0 +1,78 @@
+# Smart Expense Tracker Using Go
+
+ENSP465 Capstone Project - Phase II, K.R. Mangalam University
+B.Sc. Cyber Security, Semester V
+
+A secure, modular personal finance tracker written in Go with an embedded SQLite database.
+It has an interactive terminal menu and a command-line interface.
+
+## Features
+- Add income and expense transactions
+- View transactions with filters (type, category, date range)
+- Update and delete transactions by ID
+- Balance summary: Remaining Balance = Total Income - Total Expenses
+- Expense breakdown by category with an ASCII distribution chart
+- Monthly financial trends
+- CSV and JSON export
+- Sample data loader (20 transactions)
+
+## Security measures
+- Parameterized SQL queries only (no SQL injection)
+- `Money` type stores amounts as integers in cents (no floating point errors)
+- Input validation: type, amount (positive, max 100000000.00), category (max 50), description (max 255), date (YYYY-MM-DD)
+- Database errors are converted to clean domain errors (`ErrNotFound`, `ValidationError`)
+- Database constraints: `CHECK(type IN ('income','expense'))`, `CHECK(amount > 0)`
+
+## Architecture
+```
+main.go                  entry point, CLI router, database lifecycle
+internal/ui/             interactive menu (interactive.go), CLI commands (cli.go), ASCII tables (table.go)
+internal/service/        business logic: CRUD, summary, trends, export, seeder
+internal/validator/      input validation and ValidationError
+internal/storage/        Repository interface (storage.go) and SQLite implementation (sqlite.go)
+internal/model/          Transaction, Money, Filter and summary types
+expenses.db              embedded SQLite database (created on first run)
+```
+
+## Web dashboard (browser)
+
+Run the browser-based version with:
+
+```bash
+go run . web
+```
+
+Then open **http://localhost:8080** in your browser. The web dashboard supports adding income/expenses, viewing totals and recent transactions, and deleting entries. It uses the same SQLite database and service/validation layers as the CLI.
+
+## How to run
+```
+go mod tidy
+go run .
+```
+On Windows you can also double-click `run.bat`.
+
+### Command line
+```
+go run . help
+go run . seed
+go run . summary
+go run . report
+go run . trends
+go run . add -type expense -amount 45.50 -category Food -date 2026-11-20 -desc "Lunch"
+go run . list -type expense -category Food -from 2026-11-01 -to 2026-11-30
+go run . update -id 3 -amount 50
+go run . delete -id 3
+go run . export -format json -out data.json
+```
+
+## How to test
+```
+go test ./...
+go test -v ./...
+```
+
+## Authors
+- Shahbaz Ali (2401830007)
+- Harshit (2401830008)
+
+Submitted to: Dr. Hemraj Kumawat
